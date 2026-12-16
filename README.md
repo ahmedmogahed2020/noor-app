@@ -53,7 +53,13 @@ npm run test:e2e     # اختبار شامل للواجهة على نسخة ال
 
 ## بناء نسخة Android
 
-**تلقائيًا:** سير العمل `.github/workflows/android.yml` يبني `APK` تجريبيًا و`AAB` غير موقّع مع كل رفع. ستجدهما في **Actions ← آخر تشغيل ← Artifacts**.
+**تحميل APK من GitHub (الأسهل):** مع كل رفع على `main` يبني سير العمل `.github/workflows/build-apk.yml` نسخة APK موقّعة وينشرها في صفحة **Releases**. افتح من الموبايل:
+
+`https://github.com/<owner>/<repo>/releases/latest`
+
+ثم نزّل `NOOR-1.0.x.apk` وسطّبه. التوقيع ثابت، فكل نسخة جديدة تُثبَّت فوق القديمة.
+
+> مفتاح التوقيع يُنشأ مرة واحدة ويُحفظ في ذاكرة GitHub Actions المؤقتة (cache). لو لم يعمل سير البناء أكثر من ٧ أيام قد يُحذف المفتاح، فيلزم حذف التطبيق وإعادة تثبيته مرة واحدة. لمفتاح دائم أضف الأسرار `SIGNING_KEYSTORE_B64` و`SIGNING_STORE_PASSWORD` و`SIGNING_KEY_ALIAS` و`SIGNING_KEY_PASSWORD` من Settings ← Secrets ← Actions.
 
 **يدويًا (Android Studio + JDK 21):**
 

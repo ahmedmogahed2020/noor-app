@@ -1,0 +1,92 @@
+name: بناء تطبيق نُور (APK)
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'docs/**']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Point Gradle at the runner's Android SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      # مفتاح توقيع ثابت يُنشأ مرة واحدة ويُحفظ في ذاكرة Actions (وليس في المستودع)،
+      # حتى يُثبَّت كل APK جديد فوق القديم دون حذف التطبيق.
+      - name: Restore signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/noor-signing
+          key: noor-signing-key-v1
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/noor-signing
+          if [ -n "$KEYSTORE_B64" ]; then
+            # اختياري: مفتاح دائم من أسرار المستودع (Settings ← Secrets ← Actions)
+            echo "$KEYSTORE_B64" | base64 -d > ~/noor-signing/noor.jks
+            echo "SIGNING_STORE_PASSWORD=${{ secrets.SIGNING_STORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_ALIAS=${{ secrets.SIGNING_KEY_ALIAS }}" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=${{ secrets.SIGNING_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+          else
+            if [ ! -f ~/noor-signing/noor.jks ]; then
+              keytool -genkeypair -v -keystore ~/noor-signing/noor.jks -alias noor -keyalg RSA -keysize 2048 \
+                -validity 10000 -storepass noor-ks-pass -keypass noor-ks-pass -dname "CN=NOOR, O=NOOR, C=EG"
+            fi
+            echo "SIGNING_STORE_PASSWORD=noor-ks-pass" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_ALIAS=noor" >> "$GITHUB_ENV"
+            echo "SIGNING_KEY_PASSWORD=noor-ks-pass" >> "$GITHUB_ENV"
+          fi
+          echo "SIGNING_KEYSTORE_PATH=$HOME/noor-signing/noor.jks" >> "$GITHUB_ENV"
+
+      - name: Build the app and sync Android
+        run: |
+          npm ci
+          npm test
+          npm run android:sync
+
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Rename
+        run: cp android/app/build/outputs/apk/release/app-release.apk "NOOR-1.0.${{ github.run_number }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOOR-apk
+          path: NOOR-1.0.${{ github.run_number }}.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: نُور 1.0.${{ github.run_number }}
+          make_latest: true
+          files: NOOR-1.0.${{ github.run_number }}.apk
+          body: |
+            نزّل الملف ده على الموبايل وسطّبه.
+            (لو الموبايل طلب، اسمح بتثبيت التطبيقات من مصادر غير معروفة.)
