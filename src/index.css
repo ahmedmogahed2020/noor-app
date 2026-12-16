@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root,
+[data-theme='dark'] {
+  --bg: #0a1220;
+  --bg-2: #101b2d;
+  --card: rgba(16, 27, 45, 0.78);
+  --card-solid: #101b2d;
+  --card-2: rgba(22, 36, 58, 0.9);
+  --line: rgba(214, 181, 109, 0.14);
+  --line-2: rgba(156, 168, 184, 0.14);
+  --fg: #f7f4ec;
+  --muted: #9ca8b8;
+  --gold: #d6b56d;
+  --gold-strong: #e6c784;
+  --gold-soft: rgba(214, 181, 109, 0.12);
+  --on-gold: #0a1220;
+  --glow: rgba(214, 181, 109, 0.18);
+  --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f7f4ec;
+  --bg-2: #efe8d8;
+  --card: rgba(255, 255, 255, 0.86);
+  --card-solid: #ffffff;
+  --card-2: #fbf8f1;
+  --line: rgba(160, 125, 50, 0.2);
+  --line-2: rgba(16, 27, 45, 0.08);
+  --fg: #101b2d;
+  --muted: #5b6676;
+  --gold: #a47f2f;
+  --gold-strong: #8c6a22;
+  --gold-soft: rgba(176, 141, 62, 0.12);
+  --on-gold: #ffffff;
+  --glow: rgba(214, 181, 109, 0.25);
+  --shadow: 0 10px 30px -14px rgba(16, 27, 45, 0.25);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-card-solid: var(--card-solid);
+  --color-card-2: var(--card-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-soft: var(--gold-soft);
+  --color-on-gold: var(--on-gold);
+  --color-navy: #101b2d;
+  --color-midnight: #0a1220;
+  --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-dhikr: 'Amiri', 'IBM Plex Sans Arabic', serif;
+  --font-quran: 'Amiri Quran', 'Amiri', serif;
+}
+
+html {
+  /* حجم خط الواجهة يتأثر جزئيًا بإعداد حجم الخط */
+  font-size: calc(16px * (1 + (var(--font-scale, 1) - 1) * 0.35));
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* خلفية هادئة بتدرجات خفيفة */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 60% at 85% -10%, var(--glow), transparent 60%),
+    radial-gradient(90% 50% at 0% 0%, color-mix(in srgb, var(--bg-2) 80%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 45%);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-reading {
+  font-size: calc(1.45rem * var(--reading-scale, 1));
+  line-height: 2.15;
+}
+
+.text-quran {
+  font-family: var(--font-quran);
+  font-size: calc(1.55rem * var(--reading-scale, 1));
+  line-height: 2.35;
+}
+
+.gold-gradient-text {
+  background: linear-gradient(180deg, var(--gold-strong), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ayah-mark {
+  font-family: var(--font-quran);
+  color: var(--gold);
+  font-size: 0.85em;
+  margin-inline: 0.2em;
+  white-space: nowrap;
+}
+
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+input[type='range'] {
+  accent-color: var(--gold);
+}
+
+input[type='time'] {
+  color-scheme: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
