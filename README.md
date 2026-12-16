@@ -55,7 +55,7 @@ npm run test:e2e     # اختبار شامل للواجهة على نسخة ال
 
 **تحميل APK من GitHub (الأسهل):** مع كل رفع على `main` يبني سير العمل `.github/workflows/build-apk.yml` نسخة APK موقّعة وينشرها في صفحة **Releases**. افتح من الموبايل:
 
-`https://github.com/<owner>/<repo>/releases/latest`
+**https://github.com/ahmedmogahed2020/noor-app/releases/latest**
 
 ثم نزّل `NOOR-1.0.x.apk` وسطّبه. التوقيع ثابت، فكل نسخة جديدة تُثبَّت فوق القديمة.
 
