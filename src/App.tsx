@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router';
 import { AudioBar } from './components/AudioBar';
 import { BottomNav } from './components/BottomNav';
-import { Splash } from './components/Splash';
+import { Splash, SPLASH_MS } from './components/Splash';
 import { ToastHost } from './components/Toast';
 import { localDateKey } from './lib/arabic';
 import Home from './pages/Home';
@@ -114,7 +114,7 @@ export default function App() {
     const t = window.setTimeout(() => {
       setSplash(false);
       sessionStorage.setItem('noor.splash', '1');
-    }, 1700);
+    }, SPLASH_MS);
     return () => window.clearTimeout(t);
   }, [splash]);
 
@@ -143,7 +143,7 @@ export default function App() {
       <AudioBar />
       <BottomNav />
       <ToastHost />
-      <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
+      {splash && <Splash />}
     </MotionConfig>
   );
 }

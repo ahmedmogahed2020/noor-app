@@ -119,7 +119,7 @@ await step('فتح التطبيق وظهور شاشة البداية ثم الر
 });
 
 await step('الرئيسية: المواقيت والعداد والتاريخ الهجري والميلادي', async () => {
-  await page.getByText('متبقٍ').waitFor({ timeout: 8000 });
+  await page.getByText(/الصلاة القادمة ·/).waitFor({ timeout: 8000 });
   const html = await page.content();
   assert(/هـ/.test(html), 'التاريخ الهجري غير ظاهر');
   assert(/ديسمبر|يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر/.test(html), 'التاريخ الميلادي غير ظاهر');
@@ -194,7 +194,7 @@ await step('إكمال قسم كامل وظهور رسالة الإتمام', as
   await go('/adhkar/waking');
   for (let i = 0; i < 4; i++) {
     await page.getByTestId('counter').click();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1400);
   }
   await page.getByText('أتممت أذكار الاستيقاظ').waitFor({ timeout: 3000 });
   await shot('04-adhkar-complete');

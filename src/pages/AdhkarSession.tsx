@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { ConfirmDialog } from '../components/controls';
 import { itemVariants, Page } from '../components/Page';
-import { ProgressBar, ProgressRing } from '../components/ProgressRing';
 import { QuranText } from '../components/QuranText';
 import { getCategory } from '../data/adhkar';
 import type { Dhikr } from '../data/types';
@@ -115,7 +114,16 @@ export default function AdhkarSession() {
       }
     >
       <motion.div variants={itemVariants}>
-        <ProgressBar value={completedItems / items.length} />
+        <div className="flex gap-1" dir="rtl" role="progressbar" aria-valuenow={completedItems} aria-valuemin={0} aria-valuemax={items.length} aria-label="تقدّم القسم">
+          {items.map((it, i) => {
+            const c = Math.min(1, (counts?.[it.id] ?? 0) / it.count);
+            return (
+              <span key={it.id} className="h-1 flex-1 overflow-hidden rounded-full bg-line-2">
+                <motion.span className="block h-full rounded-full bg-gold" initial={false} animate={{ width: `${c * 100}%` }} transition={{ duration: 0.35 }} style={{ opacity: i === index ? 1 : 0.85 }} />
+              </span>
+            );
+          })}
+        </div>
       </motion.div>
 
       <AnimatePresence>
@@ -204,7 +212,7 @@ export default function AdhkarSession() {
       </div>
 
       {/* العداد */}
-      <div className="mt-5 flex items-center justify-center gap-6">
+      <div className="mt-9 flex items-center justify-center gap-7">
         <button onClick={() => go(index - 1)} disabled={index === 0} className="card flex h-12 w-12 items-center justify-center !rounded-2xl disabled:opacity-35" aria-label="الذكر السابق">
           <ChevronRight size={22} />
         </button>
@@ -216,20 +224,43 @@ export default function AdhkarSession() {
           aria-label={`عدّاد الذكر: ${toArabicDigits(count)} من ${toArabicDigits(item.count)}`}
           data-testid="counter"
         >
-          <ProgressRing value={count / item.count} size={132} stroke={7}>
-            <div
-              className={`flex h-[104px] w-[104px] flex-col items-center justify-center rounded-full transition-colors ${done ? 'bg-gold text-on-gold' : 'bg-gold-soft'}`}
+          {/* الكرة المضيئة: تشعّ نبضة مع كل تسبيحة */}
+          <span className="pointer-events-none absolute -inset-8 rounded-full" style={{ background: 'radial-gradient(circle, rgba(242,210,138,.26), transparent 65%)' }} />
+          <AnimatePresence>
+            {count > 0 && (
+              <motion.span
+                key={`pulse-${count}`}
+                className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#F2D28A]"
+                initial={{ scale: 1, opacity: 0.8 }}
+                animate={{ scale: 1.45, opacity: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.7, ease: 'easeOut' }}
+              />
+            )}
+          </AnimatePresence>
+          <span className="pointer-events-none absolute -inset-3 rounded-full border border-[rgba(242,210,138,.22)]" />
+          <span
+            className="relative block h-[168px] w-[168px] rounded-full p-[8px] transition-[background] duration-300"
+            style={{ background: `conic-gradient(#F6E2AE ${(count / item.count) * 360}deg, var(--line-2) 0)` }}
+          >
+            <span
+              className={`flex h-full w-full flex-col items-center justify-center rounded-full transition-colors duration-300 ${done ? 'text-on-gold' : 'text-fg'}`}
+              style={{
+                background: done ? 'radial-gradient(circle at 35% 30%, #F6E2AE, #C49B4C)' : 'radial-gradient(circle at 35% 30%, #22345A, #101B2D)',
+                boxShadow: 'inset 0 2px 14px rgba(255,255,255,.08)',
+                color: done ? '#0A1220' : '#F7F4EC',
+              }}
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {done ? (
                   <motion.span key="done" initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 15 }}>
-                    <Check size={40} strokeWidth={3} />
+                    <Check size={52} strokeWidth={3} />
                   </motion.span>
                 ) : (
                   <motion.span
                     key={count}
-                    className="text-4xl font-bold"
-                    initial={{ y: 12, opacity: 0, scale: 0.8 }}
+                    className="text-[3.4rem] font-bold leading-none"
+                    initial={{ y: 14, opacity: 0, scale: 0.8 }}
                     animate={{ y: 0, opacity: 1, scale: 1 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 26 }}
                     data-testid="count-value"
@@ -238,9 +269,9 @@ export default function AdhkarSession() {
                   </motion.span>
                 )}
               </AnimatePresence>
-              {!done && <span className="text-[0.7rem] text-muted">من {toArabicDigits(item.count)}</span>}
-            </div>
-          </ProgressRing>
+              {!done && <span className="mt-1.5 text-[0.7rem] text-[#9CA8B8]">{count === 0 ? 'اضغط للتسبيح' : `من ${toArabicDigits(item.count)}`}</span>}
+            </span>
+          </span>
           <AnimatePresence>{burstKey > 0 && done && <Burst key={burstKey} />}</AnimatePresence>
         </motion.button>
 

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Row, Segmented, Select, Sheet } from '../components/controls';
 import { Countdown } from '../components/Countdown';
 import { itemVariants, Page } from '../components/Page';
-import { ProgressRing } from '../components/ProgressRing';
+import { SkyHero } from '../components/SkyHero';
 import { toast } from '../components/Toast';
 import { CITIES, COUNTRIES, type City } from '../data/cities';
 import { ASR_SCHOOLS, CALC_METHODS } from '../data/methods';
@@ -104,7 +104,7 @@ function ManualSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 }
 
 export default function Prayer() {
-  const { days, next, now, progress, timezone } = usePrayerInfo();
+  const { days, next, now, timezone } = usePrayerInfo();
   const { location, method, school, status, error, lastUpdated, setMethod, setSchool, setLocation } = usePrayer();
   const alerts = useSettings((s) => s.notifications.prayers);
   const setPrayerAlert = useSettings((s) => s.setPrayerAlert);
@@ -140,27 +140,27 @@ export default function Prayer() {
   };
 
   return (
-    <Page title="مواقيت الصلاة" subtitle={`${location.name}${location.country ? `، ${location.country}` : ''}`}>
-      {/* العداد */}
-      <motion.section variants={itemVariants} className="card flex items-center gap-5 p-5" aria-label="الصلاة القادمة">
-        <ProgressRing value={progress} size={108} stroke={6}>
-          <div className="text-center">
-            <div className="text-[0.65rem] text-muted">القادمة</div>
-            <div className="text-xl font-bold text-gold">{next ? PRAYER_NAMES[next.key] : '—'}</div>
+    <Page>
+      <SkyHero
+        day={days[baseKey]}
+        now={now}
+        compact
+        header={
+          <div>
+            <h1 className="text-xl font-bold text-[#F7F4EC]">مواقيت الصلاة</h1>
+            <p className="text-xs text-[#C3CBD8]">{`${location.name}${location.country ? `، ${location.country}` : ''}`}</p>
           </div>
-        </ProgressRing>
-        <div className="min-w-0 flex-1">
-          {next ? (
-            <>
-              <div className="text-xs text-muted">يتبقّى على أذان {PRAYER_NAMES[next.key]}</div>
-              <Countdown ms={next.at - now} className="mt-1 text-3xl font-bold" />
-              <div className="mt-1 text-sm text-muted">{formatTime12(localHM(days[next.date].times[next.key]))}</div>
-            </>
-          ) : (
-            <div className="text-sm text-muted">{status === 'loading' ? 'جارٍ تحميل المواقيت…' : (error ?? 'لا توجد مواقيت محفوظة.')}</div>
-          )}
-        </div>
-      </motion.section>
+        }
+      >
+        {next ? (
+          <div className="text-[#F7F4EC] [filter:drop-shadow(0_4px_18px_rgba(242,210,138,.3))]">
+            <div className="text-[0.8rem] font-semibold text-[#F2D28A]">يتبقّى على أذان {PRAYER_NAMES[next.key]} · {formatTime12(localHM(days[next.date].times[next.key]))}</div>
+            <Countdown ms={next.at - now} className="mt-1 text-[2.4rem] font-bold" />
+          </div>
+        ) : (
+          <div className="px-6 text-sm text-[#DCE3EE]">{status === 'loading' ? 'جارٍ تحميل المواقيت…' : (error ?? 'لا توجد مواقيت محفوظة.')}</div>
+        )}
+      </SkyHero>
 
       {status === 'error' && (
         <motion.div variants={itemVariants} className="mt-3 flex items-start gap-2 rounded-2xl border border-line bg-gold-soft p-3 text-xs leading-relaxed" role="alert">

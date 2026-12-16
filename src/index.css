@@ -19,6 +19,8 @@
   --on-gold: #0a1220;
   --glow: rgba(214, 181, 109, 0.18);
   --shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-line: rgba(255, 255, 255, 0.09);
   color-scheme: dark;
 }
 
@@ -38,6 +40,8 @@
   --on-gold: #ffffff;
   --glow: rgba(214, 181, 109, 0.25);
   --shadow: 0 10px 30px -14px rgba(16, 27, 45, 0.25);
+  --glass: rgba(255, 255, 255, 0.8);
+  --glass-line: rgba(160, 125, 50, 0.18);
   color-scheme: light;
 }
 
@@ -103,6 +107,14 @@ body {
   -webkit-backdrop-filter: blur(14px);
 }
 
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: 1.4rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
 .text-reading {
   font-size: calc(1.45rem * var(--reading-scale, 1));
   line-height: 2.15;
@@ -130,7 +142,7 @@ body {
 }
 
 .safe-bottom {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8rem);
 }
 
 .safe-top {
@@ -170,4 +182,75 @@ button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ================= رسوم الافتتاح ================= */
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.sp-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  animation: sp-out 0.5s ease 2.95s forwards;
+}
+@keyframes sp-out { to { opacity: 0; visibility: hidden; } }
+.sp-zoom { position: absolute; inset: 0; animation: sp-zoom 0.6s cubic-bezier(0.7, 0, 0.3, 1) 2.85s forwards; }
+@keyframes sp-zoom { to { transform: scale(6); opacity: 0; } }
+.sp-bg { position: absolute; inset: 0; background: radial-gradient(70% 45% at 50% 42%, #1b2c47 0%, #0a1220 70%); }
+.sp-twinkle { position: absolute; border-radius: 50%; background: #f2d28a; opacity: 0; animation: sp-tw 1.1s ease-in-out both; }
+@keyframes sp-tw { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 0.9; } 100% { opacity: 0.35; transform: scale(1); } }
+.sp-stage { --s: 150px; position: absolute; left: 50%; top: 40%; width: var(--s); height: var(--s); transform: translate(-50%, -50%); }
+.sp-tile {
+  position: absolute; inset: 0; border-radius: calc(var(--s) * 0.22);
+  background: radial-gradient(circle at 30% 20%, #f6e2ae, #e2c27c 45%, #c49b4c);
+  transform: scale(0); animation: sp-tile 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 1.45s forwards;
+}
+@keyframes sp-tile { to { transform: scale(1); } }
+.sp-glyph {
+  position: absolute; inset-inline: 0; top: calc(var(--s) * -0.015); text-align: center;
+  font: 700 calc(var(--s) * 0.95) / 1 'Amiri', serif;
+  background: linear-gradient(180deg, #f6e2ae, #c9a55a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-mask: conic-gradient(from 30deg at 50% 58%, #000 var(--sweep), transparent calc(var(--sweep) + 1deg));
+  mask: conic-gradient(from 30deg at 50% 58%, #000 var(--sweep), transparent calc(var(--sweep) + 1deg));
+  animation: sp-draw 0.9s cubic-bezier(0.6, 0.05, 0.3, 1) 0.35s both, sp-navy 0.3s ease 1.55s forwards;
+}
+@keyframes sp-draw { from { --sweep: 0deg; } to { --sweep: 360deg; } }
+@keyframes sp-navy { to { background: linear-gradient(#0a1220, #0a1220); -webkit-background-clip: text; background-clip: text; } }
+.sp-star {
+  position: absolute; left: calc(var(--s) * 0.43); top: calc(var(--s) * 0.125); width: calc(var(--s) * 0.15); height: calc(var(--s) * 0.15);
+  animation: sp-drop 0.5s cubic-bezier(0.5, 0, 0.6, 1.5) 1.05s both, sp-spin 1.4s ease-out 1.05s both;
+}
+.sp-star-svg { display: block; width: 100%; height: 100%; fill: #f6e2ae; filter: drop-shadow(0 0 10px #f6e2ae); animation: sp-star-navy 0.3s ease 1.55s forwards; }
+@keyframes sp-star-navy { to { fill: #0a1220; filter: none; } }
+@keyframes sp-drop { from { translate: 0 -260px; scale: 0.4; opacity: 0; } 60% { opacity: 1; } to { translate: 0 0; scale: 1; opacity: 1; } }
+@keyframes sp-spin { from { rotate: -180deg; } to { rotate: 0deg; } }
+.sp-trail {
+  position: absolute; left: calc(var(--s) * 0.5 - 1px); top: calc(var(--s) * 0.2 - 240px); width: 2px; height: 240px;
+  background: linear-gradient(180deg, transparent, #f6e2ae); transform-origin: bottom; transform: scaleY(0);
+  animation: sp-trail 0.7s ease-out 1.05s forwards;
+}
+@keyframes sp-trail { 0% { transform: scaleY(0); opacity: 1; } 55% { transform: scaleY(1); opacity: 0.9; } 100% { transform: scaleY(0); opacity: 0; } }
+.sp-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #f2d28a; opacity: 0; animation: sp-ring 0.9s ease-out 1.5s forwards; }
+.sp-r2 { animation-delay: 1.65s; }
+@keyframes sp-ring { 0% { transform: scale(0.6); opacity: 0; } 5% { opacity: 0.9; } 100% { transform: scale(2.6); opacity: 0; } }
+.sp-rays { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; animation: sp-rays 1.6s ease-out 1.45s forwards; }
+.sp-rays b {
+  position: absolute; left: -1.5px; top: -190px; width: 3px; height: 110px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, rgba(246, 226, 174, 0.75)); transform-origin: 1.5px 190px;
+}
+@keyframes sp-rays { 0% { opacity: 0; rotate: -20deg; scale: 0.6; } 25% { opacity: 1; } 100% { opacity: 0; rotate: 25deg; scale: 1.15; } }
+.sp-halo { position: absolute; inset: -90px; border-radius: 50%; background: radial-gradient(circle, rgba(242, 210, 138, 0.35), transparent 65%); opacity: 0; animation: sp-halo 1.2s ease-out 1.45s forwards; }
+@keyframes sp-halo { 0% { opacity: 0; scale: 0.5; } 40% { opacity: 1; } 100% { opacity: 0.55; scale: 1; } }
+.sp-word { position: absolute; inset-inline: 0; top: calc(40% + 105px); text-align: center; font: 700 58px/1.3 'Amiri', serif; color: #e6c784; opacity: 0; animation: sp-up 0.6s ease-out 1.9s forwards; }
+.sp-tag { position: absolute; inset-inline: 0; top: calc(40% + 190px); text-align: center; font-size: 15px; color: #9ca8b8; letter-spacing: 1px; opacity: 0; animation: sp-up 0.6s ease-out 2.1s forwards; }
+@keyframes sp-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-root * { animation-duration: 0.01ms !important; animation-delay: 0s !important; }
+  .sp-root { animation: sp-out 0.3s ease 0.8s forwards !important; }
 }

@@ -3,7 +3,9 @@ import { formatCountdown } from '../lib/arabic';
 
 /** عداد تنازلي بحركة هادئة لكل رقم */
 export function Countdown({ ms, className = '' }: { ms: number; className?: string }) {
-  const chars = formatCountdown(ms).split('');
+  const full = formatCountdown(ms);
+  // إخفاء الساعات عندما تكون صفرًا: «٥٣:٥٧» بدل «٠٠:٥٣:٥٧»
+  const chars = (full.startsWith('٠٠:') ? full.slice(3) : full).split('');
   return (
     <span className={`inline-flex tabular-nums ${className}`} dir="ltr" aria-live="off">
       {chars.map((c, i) =>
