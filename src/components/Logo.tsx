@@ -1,32 +1,50 @@
 import { motion } from 'framer-motion';
 
-/** شعار نُور: هلال ذهبي ونجمة */
+/** نجمة ثمانية (تحلّ محل نقطة النون في الشعار) */
+function Star8({ fill }: { fill: string }) {
+  return (
+    <svg viewBox="-10 -10 20 20" className="h-full w-full" aria-hidden="true">
+      <g fill={fill}>
+        <rect x="-6" y="-6" width="12" height="12" />
+        <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" />
+      </g>
+    </svg>
+  );
+}
+
+/** شعار نُور: حرف «ن» بالخط العربي بلون كحلي على مربع ذهبي، والنقطة نجمة ثمانية */
 export function LogoMark({ size = 44, animate = false }: { size?: number; animate?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <linearGradient id="noor-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#F0D79B" />
-          <stop offset="100%" stopColor="#C9A55A" />
-        </linearGradient>
-      </defs>
-      <motion.path
-        d="M40 8a24 24 0 1 0 16 41.9A20 20 0 1 1 40 8z"
-        fill="url(#noor-gold)"
-        initial={animate ? { pathLength: 0, opacity: 0, rotate: -20 } : false}
-        animate={{ pathLength: 1, opacity: 1, rotate: 0 }}
-        transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        style={{ originX: '50%', originY: '50%' }}
-      />
-      <motion.path
-        d="M46 20l1.8 4.6 4.9.3-3.8 3.1 1.2 4.8L46 30.1l-4.1 2.7 1.2-4.8-3.8-3.1 4.9-.3z"
-        fill="url(#noor-gold)"
-        initial={animate ? { scale: 0, opacity: 0 } : false}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: animate ? 0.7 : 0, type: 'spring', stiffness: 260, damping: 14 }}
-        style={{ originX: '46px', originY: '26px' }}
-      />
-    </svg>
+    <motion.div
+      className="relative shrink-0 overflow-hidden"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size * 0.22,
+        background: 'radial-gradient(circle at 30% 20%, #F6E2AE 0%, #E2C27C 45%, #C49B4C 100%)',
+        boxShadow: animate ? '0 0 60px rgba(214,181,109,.35)' : undefined,
+      }}
+      initial={animate ? { scale: 0.6, opacity: 0, rotate: -8 } : false}
+      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      aria-hidden="true"
+    >
+      <span
+        className="absolute inset-x-0 text-center font-dhikr font-bold"
+        style={{ top: -size * 0.015, fontSize: size * 0.95, lineHeight: 1, color: '#0A1220' }}
+      >
+        ں
+      </span>
+      <motion.span
+        className="absolute"
+        style={{ width: size * 0.15, height: size * 0.15, left: size * 0.43, top: size * 0.125 }}
+        initial={animate ? { scale: 0, rotate: -90 } : false}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ delay: animate ? 0.55 : 0, type: 'spring', stiffness: 260, damping: 12 }}
+      >
+        <Star8 fill="#0A1220" />
+      </motion.span>
+    </motion.div>
   );
 }
 

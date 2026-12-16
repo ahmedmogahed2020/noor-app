@@ -1,6 +1,6 @@
 <div align="center" dir="rtl">
 
-<img src="public/icons/icon-192.png" width="96" alt="" />
+<img src="public/icons/icon-512.png" width="112" alt="" />
 
 # نُور | NOOR
 

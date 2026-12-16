@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
         disable: isAndroid,
         registerType: 'autoUpdate',
         injectRegister: false,
-        includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'sounds/*.wav'],
+        includeAssets: ['favicon.png', 'icons/apple-touch-icon.png', 'sounds/*.wav'],
         manifest: {
           id: base,
           name: 'نُور – أذكار ورقية ومواقيت الصلاة',

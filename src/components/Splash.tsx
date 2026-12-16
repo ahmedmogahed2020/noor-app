@@ -17,7 +17,7 @@ export function Splash() {
         animate={{ scale: 1.15, opacity: 1 }}
         transition={{ duration: 1.4, ease: 'easeOut' }}
       />
-      <LogoMark size={96} animate />
+      <LogoMark size={104} animate />
       <motion.h1
         className="mt-5 font-dhikr text-6xl font-bold"
         style={{ color: '#E6C784' }}
